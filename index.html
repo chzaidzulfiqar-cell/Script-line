@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scriptline — Accurate YouTube Transcripts, Instantly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0B1220;
+    --panel: #121B2E;
+    --panel-2: #17223B;
+    --line: #24304A;
+    --text: #E8ECF3;
+    --text-dim: #8B96AC;
+    --gold: #F2A93B;
+    --teal: #3FD0C9;
+    --danger: #E8615A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold); color:var(--ink);}
+
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,18,32,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; max-width:1120px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:1.15rem; letter-spacing:-0.01em;}
+  .brand-mark{width:28px; height:28px; position:relative; flex-shrink:0;}
+  .brand-mark svg{width:100%; height:100%;}
+  .nav-links{display:flex; gap:32px; font-size:0.92rem; color:var(--text-dim);}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{background:var(--gold); color:var(--ink); padding:9px 18px; border-radius:6px; font-weight:600; font-size:0.9rem;}
+  .nav-cta:hover{background:#ffbf5c;}
+  @media (max-width:720px){ .nav-links{display:none;} }
+
+  /* HERO */
+  .hero{padding:100px 24px 70px; position:relative;}
+  .hero-inner{max-width:1120px; margin:0 auto; text-align:center; position:relative; z-index:2;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--teal);
+    border:1px solid rgba(63,208,201,0.3); background:rgba(63,208,201,0.06);
+    padding:6px 14px; border-radius:100px; margin-bottom:28px; letter-spacing:0.02em;
+  }
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--teal); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.3;}}
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(2.3rem, 5.5vw, 4rem);
+    line-height:1.06;
+    letter-spacing:-0.02em;
+    max-width:850px; margin:0 auto 22px;
+  }
+  h1 .accent{color:var(--gold); font-style:italic; font-weight:600;}
+  .sub{
+    max-width:560px; margin:0 auto 44px; color:var(--text-dim);
+    font-size:1.08rem;
+  }
+
+  /* URL bar / demo */
+  .url-form{
+    max-width:640px; margin:0 auto 18px;
+    display:flex; gap:10px; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:8px;
+  }
+  .url-form input{
+    flex:1; background:transparent; border:none; outline:none;
+    color:var(--text); font-family:'IBM Plex Mono', monospace; font-size:0.92rem;
+    padding:12px 14px;
+  }
+  .url-form input::placeholder{color:#4E5A72;}
+  .url-form button{
+    background:var(--gold); color:var(--ink); border:none; border-radius:6px;
+    font-weight:600; font-size:0.92rem; padding:0 22px; cursor:pointer;
+    transition:background 0.15s;
+  }
+  .url-form button:hover{background:#ffbf5c;}
+  .url-form button:disabled{opacity:0.6; cursor:default;}
+  .form-hint{font-size:0.8rem; color:var(--text-dim); font-family:'IBM Plex Mono', monospace;}
+
+  /* Waveform decoration */
+  .waveform{
+    display:flex; align-items:flex-end; justify-content:center; gap:3px;
+    height:56px; max-width:640px; margin:36px auto 0; opacity:0.7;
+  }
+  .waveform span{
+    width:3px; background:linear-gradient(180deg, var(--gold), var(--teal));
+    border-radius:2px; animation:wave 1.2s ease-in-out infinite;
+  }
+  @keyframes wave{0%,100%{transform:scaleY(0.3);} 50%{transform:scaleY(1);}}
+
+  /* Demo output panel */
+  .demo-panel{
+    max-width:640px; margin:28px auto 0; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    text-align:left; display:none;
+  }
+  .demo-panel.active{display:block;}
+  .demo-panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel-2);
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--text-dim);
+  }
+  .badge-en{background:rgba(63,208,201,0.12); color:var(--teal); padding:3px 8px; border-radius:4px; font-size:0.72rem;}
+  .demo-body{padding:18px 20px; font-family:'IBM Plex Mono', monospace; font-size:0.87rem; color:var(--text); max-height:220px; overflow-y:auto;}
+  .demo-line{display:flex; gap:12px; margin-bottom:10px; opacity:0; animation:reveal 0.4s forwards;}
+  .demo-line .ts{color:var(--gold); flex-shrink:0; opacity:0.8;}
+  @keyframes reveal{to{opacity:1;}}
+
+  /* SECTIONS */
+  section{padding:90px 24px;}
+  .section-head{max-width:640px; margin:0 0 52px;}
+  .section-eyebrow{font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--teal); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:14px; display:block;}
+  h2{font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:clamp(1.7rem,3.2vw,2.4rem); letter-spacing:-0.015em; margin-bottom:14px;}
+  .section-head p{color:var(--text-dim); font-size:1.02rem; max-width:520px;}
+
+  /* HOW IT WORKS */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  .step{background:var(--panel); padding:32px 26px;}
+  .step-num{font-family:'IBM Plex Mono', monospace; color:var(--gold); font-size:0.85rem; margin-bottom:18px;}
+  .step h3{font-family:'Space Grotesk', sans-serif; font-size:1.15rem; margin-bottom:10px; font-weight:600;}
+  .step p{color:var(--text-dim); font-size:0.92rem;}
+  @media (max-width:800px){ .steps{grid-template-columns:1fr;} }
+
+  /* FEATURES */
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .feat{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:28px 24px; transition:border-color 0.15s, transform 0.15s;}
+  .feat:hover{border-color:var(--gold); transform:translateY(-2px);}
+  .feat-icon{width:38px; height:38px; margin-bottom:16px; color:var(--gold);}
+  .feat-icon svg{width:100%; height:100%;}
+  .feat h3{font-family:'Space Grotesk', sans-serif; font-size:1.05rem; margin-bottom:8px; font-weight:600;}
+  .feat p{color:var(--text-dim); font-size:0.9rem;}
+  @media (max-width:800px){ .feat-grid{grid-template-columns:1fr;} }
+
+  /* LIMITS bar */
+  .limits{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:26px 30px; display:flex; flex-wrap:wrap; gap:28px; justify-content:space-between; align-items:center;
+  }
+  .limit-item{display:flex; flex-direction:column; gap:4px;}
+  .limit-item .num{font-family:'Space Grotesk', sans-serif; font-size:1.7rem; font-weight:700; color:var(--gold);}
+  .limit-item .lbl{font-size:0.82rem; color:var(--text-dim);}
+
+  footer{border-top:1px solid var(--line); padding:40px 24px; text-align:center; color:var(--text-dim); font-size:0.85rem;}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--panel);}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#F2A93B"/><path d="M7 14h2M11 9v10M14 11v6M17 8v12M21 12v4" stroke="#0B1220" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      Scriptline
+    </div>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <a href="#try" class="nav-cta">Try free</a>
+  </div>
+</header>
+
+<section class="hero" id="try">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="dot"></span> Built on Claude for translation accuracy</div>
+    <h1>Turn any YouTube video into an <span class="accent">accurate</span> US English script</h1>
+    <p class="sub">Paste a link. Get a clean, publish-ready transcript translated into US English — timestamped, accurate, and ready to drop into your editing workflow.</p>
+
+    <form class="url-form" id="ytForm">
+      <input type="text" id="ytUrl" placeholder="https://youtube.com/watch?v=..." autocomplete="off">
+      <button type="submit" id="ytBtn">Transcribe</button>
+    </form>
+    <div class="form-hint">Free tier: videos up to 60 minutes · No signup for your first transcript</div>
+
+    <div class="waveform" id="waveform"></div>
+
+    <div class="demo-panel" id="demoPanel">
+      <div class="demo-panel-head">
+        <span id="demoStatus">Processing…</span>
+        <span class="badge-en">EN-US</span>
+      </div>
+      <div class="demo-body" id="demoBody"></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Process</span>
+      <h2>Three steps, start to finish</h2>
+      <p>No audio editing software, no manual timestamping — the whole pipeline runs on our end.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Paste the link</h3>
+        <p>Drop in any public YouTube URL. We pull the audio track directly — no download step for you.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>We transcribe & translate</h3>
+        <p>Speech is transcribed at high accuracy, then translated and localized into US English phrasing.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Get your script</h3>
+        <p>A timestamped, punctuated transcript lands in your dashboard — ready to copy, export, or edit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Why Scriptline</span>
+      <h2>Built for creators running video at scale</h2>
+      <p>Everything a YouTube automation channel needs from a transcript, and nothing it doesn't.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+        <h3>High-accuracy transcription</h3>
+        <p>Tuned for spoken, informal audio — handles accents, cross-talk, and background noise better than generic ASR.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+        <h3>Native US English output</h3>
+        <p>Not a literal word swap — phrasing, idioms, and tone are localized to read naturally to a US audience.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h3>Full timestamps</h3>
+        <p>Every line is timestamped to the source video, so syncing captions or B-roll stays effortless.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
+        <h3>Export anywhere</h3>
+        <p>Copy as plain text, .srt, or .docx — drop straight into your editing or voiceover pipeline.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+        <h3>Fast turnaround</h3>
+        <p>Most 60-minute videos finish processing in a few minutes, not hours.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></div>
+        <h3>Batch queue</h3>
+        <p>Queue multiple links at once for channels producing several videos a week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Current limits</span>
+      <h2>What's supported today</h2>
+    </div>
+    <div class="limits">
+      <div class="limit-item"><span class="num">60 min</span><span class="lbl">max video length</span></div>
+      <div class="limit-item"><span class="num">EN-US</span><span class="lbl">output language</span></div>
+      <div class="limit-item"><span class="num">1</span><span class="lbl">link per submission (free tier)</span></div>
+      <div class="limit-item"><span class="num">Public</span><span class="lbl">videos only, no private links</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Scriptline · A YouTube transcript & translation tool for creators
+</footer>
+
+<script>
+  // decorative waveform bars
+  const wf = document.getElementById('waveform');
+  for(let i=0;i<40;i++){
+    const bar = document.createElement('span');
+    bar.style.height = (14 + Math.random()*42) + 'px';
+    bar.style.animationDelay = (Math.random()*1.2) + 's';
+    wf.appendChild(bar);
+  }
+
+  // demo flow (front-end only — see note below chat)
+  const form = document.getElementById('ytForm');
+  const btn = document.getElementById('ytBtn');
+  const panel = document.getElementById('demoPanel');
+  const status = document.getElementById('demoStatus');
+  const body = document.getElementById('demoBody');
+
+  const sampleLines = [
+    ["00:00", "Alright, so today we're breaking down exactly how this works, step by step."],
+    ["00:04", "A lot of people get this part wrong, so pay close attention here."],
+    ["00:09", "First, let's look at the setup — this is where most of the value comes from."],
+    ["00:15", "Once that's in place, the rest of the process pretty much runs itself."],
+    ["00:21", "So that's the full walkthrough — let me know if you want a deeper breakdown next."]
+  ];
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const url = document.getElementById('ytUrl').value.trim();
+    if(!url) return;
+    panel.classList.add('active');
+    body.innerHTML = '';
+    status.textContent = 'Processing…';
+    btn.disabled = true;
+    btn.textContent = 'Working…';
+
+    setTimeout(()=>{
+      status.textContent = 'Complete';
+      btn.disabled = false;
+      btn.textContent = 'Transcribe';
+      sampleLines.forEach((line, i)=>{
+        setTimeout(()=>{
+          const div = document.createElement('div');
+          div.className = 'demo-line';
+          div.style.animationDelay = '0s';
+          div.innerHTML = `<span class="ts">${line[0]}</span><span>${line[1]}</span>`;
+          body.appendChild(div);
+        }, i*220);
+      });
+    }, 1100);
+  });
+</script>
+
+</body>
+</html>
